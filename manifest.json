@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Kid Filter (local AI)",
+  "version": "1.1.0",
+  "description": "Covers thumbnails of YouTube videos that aren't suitable for kids, judged by a local AI model running in LM Studio.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.youtube.com/*",
+    "https://i.ytimg.com/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "defaults.js",
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_title": "YouTube Kid Filter settings"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "yt-kid-filter@local",
+      "strict_min_version": "121.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
+}

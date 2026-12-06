@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>YouTube Kid Filter – Settings</title>
+<style>
+  body { font: 15px/1.5 system-ui, Segoe UI, Arial, sans-serif; max-width: 820px; margin: 24px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 22px; } h2 { font-size: 17px; margin-top: 28px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  label { display: block; margin: 12px 0 4px; font-weight: 600; }
+  .hint { color: #666; font-size: 13px; font-weight: normal; }
+  input[type=text], input[type=number], select, textarea { width: 100%; box-sizing: border-box; padding: 6px 8px; font: inherit; }
+  textarea { min-height: 90px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { flex: none; }
+  .row input[type=text], .row select { flex: 1; }
+  button { padding: 7px 14px; font: inherit; cursor: pointer; }
+  #status, #testStatus { margin-left: 8px; }
+  .ok { color: #137333; } .err { color: #b00020; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { border-bottom: 1px solid #eee; padding: 6px 4px; text-align: left; vertical-align: top; }
+  td a { color: #065fd4; }
+</style>
+</head>
+<body>
+<h1>YouTube Kid Filter</h1>
+
+<label class="row"><input type="checkbox" id="enabled"> Filter is on</label>
+
+<h2>AI server (LM Studio)</h2>
+<label for="serverUrl">Server address
+  <span class="hint">— on the PC itself: http://localhost:1234 · on the laptop: http://&lt;PC's IP&gt;:1234</span></label>
+<input type="text" id="serverUrl" placeholder="http://localhost:1234">
+
+<label for="apiKey">API token
+  <span class="hint">— only if LM Studio's server has "Require Authentication" on; leave empty otherwise</span></label>
+<input type="password" id="apiKey" autocomplete="off" placeholder="(none)">
+
+<label for="model">Model</label>
+<div class="row">
+  <select id="model"><option value="">(use whichever model is loaded)</option></select>
+  <button id="loadModels">Test connection &amp; load models</button>
+</div>
+<span id="testStatus"></span>
+
+<label class="row"><input type="checkbox" id="useThumbnails"> Check thumbnails too <span class="hint">(needs a vision model; slower but catches scary pictures)</span></label>
+
+<label for="concurrency">Checks at the same time <span class="hint">(1–4; raise only if LM Studio allows parallel requests)</span></label>
+<input type="number" id="concurrency" min="1" max="4">
+
+<h2>Rules</h2>
+<label for="childAge">Child's age</label>
+<input type="number" id="childAge" min="2" max="17">
+
+<label for="allowedChannels">Always allowed channels <span class="hint">— one per line, channel name or @handle. These skip the AI check.</span></label>
+<textarea id="allowedChannels"></textarea>
+
+<label for="blockedWords">Always blocked words <span class="hint">— one per line. Blocked instantly if found in the title or channel. Write Serbian words in Latin without accents; Cyrillic and č/ć/š/ž/đ match automatically. Add * for any ending (horor* catches horor, hororu, хорор).</span></label>
+<textarea id="blockedWords"></textarea>
+
+<label for="extraRules">Extra instructions for the AI <span class="hint">— optional, in plain English, e.g. "Block Minecraft videos with loud YouTubers. Allow Bluey."</span></label>
+<textarea id="extraRules"></textarea>
+
+<p><button id="save">Save</button><span id="status"></span></p>
+
+<h2>Recently blocked</h2>
+<p class="hint">If something was blocked by mistake, click "Unblock" ("Unblock all" does it for every video in the list). Clearing the cache makes the AI re-check every video (useful after changing rules).</p>
+<p><button id="refreshLog">Refresh</button> <button id="unblockAll">Unblock all</button> <button id="clearCache">Clear cache</button> <span id="cacheStatus"></span></p>
+<table>
+  <thead><tr><th>Video</th><th>Channel</th><th>Reason</th><th></th></tr></thead>
+  <tbody id="log"></tbody>
+</table>
+
+<script src="defaults.js"></script>
+<script src="options.js"></script>
+</body>
+</html>

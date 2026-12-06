@@ -1,0 +1,86 @@
+/* Cards stay visible (titles can be read), but their pictures are hidden until the AI says OK.
+   This CSS rule hides them from the first moment; the script then adds a black "Checking video…"
+   cover, or a block sign. Avatars inside the card are hidden too until then. */
+:is(ytd-rich-item-renderer, ytd-video-renderer, ytd-compact-video-renderer,
+    ytd-grid-video-renderer, ytd-reel-item-renderer, ytd-playlist-video-renderer,
+    ytd-playlist-panel-video-renderer, yt-lockup-view-model,
+    ytm-shorts-lockup-view-model, ytm-shorts-lockup-view-model-v2,
+    ytd-radio-renderer, ytd-compact-radio-renderer, ytd-movie-renderer,
+    ytd-compact-movie-renderer, ytd-channel-video-player-renderer):not([data-ykf="ok"]):not([data-ykf="ok"] *)
+  :is(img, video) {
+  visibility: hidden !important;
+}
+
+.ykf-thumb { position: relative !important; }
+
+.ykf-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  background: #000;
+  border-radius: inherit;
+  pointer-events: none;   /* clicks go through to the video link */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #fff;
+  font: 500 14px/1.3 Roboto, Arial, sans-serif;
+  text-align: center;
+  padding: 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.ykf-cover svg { width: 40%; max-width: 72px; height: auto; }
+.ykf-cover[data-state="block"] { background: #1a1a1a; }
+.ykf-cover[data-state="pending"] .ykf-cover-text { opacity: 0.85; }
+
+/* No hover previews for videos that aren't approved */
+html[data-ykf-nopreview] :is(ytd-video-preview, #video-preview) {
+  display: none !important;
+}
+
+/* Overlay on the watch page / Shorts player */
+#ykf-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  background: #0f0f0f;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  font: 20px/1.4 Roboto, Arial, sans-serif;
+  text-align: center;
+  padding: 24px;
+}
+#ykf-overlay button {
+  font: inherit;
+  font-size: 18px;
+  padding: 10px 24px;
+  border-radius: 20px;
+  border: 0;
+  background: #3ea6ff;
+  color: #0f0f0f;
+  cursor: pointer;
+}
+#ykf-overlay small { opacity: 0.7; font-size: 15px; max-width: 560px; }
+#ykf-overlay .ykf-buttons { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+#ykf-overlay button.ykf-quiet { background: #3a3a3a; color: #fff; }
+
+#ykf-banner {
+  position: fixed;
+  bottom: 12px;
+  left: 12px;
+  z-index: 2147483647;
+  background: #b00020;
+  color: #fff;
+  font: 13px/1.4 Roboto, Arial, sans-serif;
+  padding: 8px 12px;
+  border-radius: 8px;
+  max-width: 420px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
