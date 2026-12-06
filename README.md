@@ -35,19 +35,24 @@ and a small red note appears in the corner.
 
 ## 2. Install the extension
 
-**Brave (easiest, stays installed):**
-1. Unzip this folder somewhere it won't be deleted, e.g. `C:\KidFilter`.
-2. Go to `brave://extensions`, turn on **Developer mode** (top right), and click **Load unpacked**.
-3. Select the unzipped folder.
+Download the latest version from the
+[Releases page](https://github.com/jovanovicdv/YouTube-Kid-Filter/releases/latest).
 
-**Firefox:**
-- Quick test: go to `about:debugging`, then *This Firefox*, then **Load Temporary Add-on**, and pick
-  `manifest.json`. *Firefox removes it when it restarts.*
-- To keep it installed: make a free account at addons.mozilla.org/developers and choose
-  *Submit a New Add-on*, then **"On your own"**. Upload the zip. A few minutes later you can
-  download a signed `.xpi` file. Drag that file into Firefox on each machine.
-- If the connection test fails in Firefox, go to `about:addons`, open this extension, then *Permissions*,
+**Firefox:** click **kid-filter-firefox.xpi** and choose *Add*. It's signed by Mozilla,
+stays installed, and updates itself.
+- If the connection test fails, go to `about:addons`, open this extension, then *Permissions*,
   and allow access to all websites.
+
+**Brave / Chrome / Edge:**
+1. Download **kid-filter-chrome.zip** and unzip it somewhere it won't be deleted, e.g. `C:\KidFilter`.
+2. Go to `brave://extensions` (or `chrome://extensions`), turn on **Developer mode** (top right),
+   and click **Load unpacked**.
+3. Select the `kid-filter` folder from the zip.
+4. To update later, replace the folder's contents with the new zip, then click the reload arrow
+   on the extension's card.
+
+These browsers only install extensions from their store automatically, so Developer mode has to
+stay on.
 
 ## 3. Settings
 
@@ -82,6 +87,10 @@ Other settings:
   channels you trust to the allowed list.
 - If YouTube changes its page design, some thumbnails may stay blank. That's the safe way
   for it to fail, but the extension may need an update.
+
+## For developers
+
+See [RELEASING.md](RELEASING.md) for building packages and publishing a release.
 
 ## License
 

@@ -84,22 +84,32 @@
     return img ? (img.closest("a") || img.parentElement) : null;
   }
 
-  const BLOCK_SIGN =
-    '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="42" fill="none" stroke="#e53935" stroke-width="12"/>' +
-    '<line x1="21" y1="79" x2="79" y2="21" stroke="#e53935" stroke-width="12"/></svg>';
-  const COVER_HTML = {
-    pending: '<span class="ykf-cover-text">Checking video…</span>',
-    error: '<span class="ykf-cover-text">Can\'t check right now…</span>',
-    block: BLOCK_SIGN + '<span class="ykf-cover-text">Blocked</span>'
-  };
+  const COVER_TEXT = { pending: "Checking video…", error: "Can't check right now…", block: "Blocked" };
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  function svgEl(tag, attrs) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    return el;
+  }
+
+  // red "no entry" sign: a circle with a diagonal bar
+  function blockSign() {
+    const svg = svgEl("svg", { viewBox: "0 0 100 100", "aria-hidden": "true" });
+    svg.append(
+      svgEl("circle", { cx: 50, cy: 50, r: 42, fill: "none", stroke: "#e53935", "stroke-width": 12 }),
+      svgEl("line", { x1: 21, y1: 79, x2: 79, y2: 21, stroke: "#e53935", "stroke-width": 12 })
+    );
+    return svg;
+  }
 
   // Black cover over the thumbnail while checking; a block sign if the AI said no. The cover lets
   // clicks through, so the video can still be opened (the watch page then asks "Are you sure?").
   // YouTube sometimes re-renders thumbnails, so this is re-applied on every scan.
   function renderCover(card) {
     const st = card.dataset.ykf;
-    const html = COVER_HTML[st];
-    const thumb = html && findThumb(card);
+    const text = COVER_TEXT[st];
+    const thumb = text && findThumb(card);
     let cover = thumb ? thumb.querySelector(":scope > .ykf-cover") : null;
     for (const c of card.querySelectorAll(".ykf-cover")) if (c !== cover) c.remove();
     if (!thumb) return; // safe or nothing to cover (pictures stay hidden by CSS until "ok")
@@ -111,7 +121,10 @@
     }
     if (cover.dataset.state !== st) {
       cover.dataset.state = st;
-      cover.innerHTML = html;
+      const label = document.createElement("span");
+      label.className = "ykf-cover-text";
+      label.textContent = text;
+      cover.replaceChildren(...(st === "block" ? [blockSign(), label] : [label]));
     }
   }
 

@@ -1,0 +1,80 @@
+# Publishes a GitHub Release when a version tag (e.g. v1.2.0) is pushed.
+# Assets: kid-filter-chrome.zip, kid-filter-firefox.xpi (signed by Mozilla, if the AMO secrets are set)
+# and updates.json (lets installed Firefox copies update themselves).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      REPO: ${{ github.repository }}
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches manifest.json
+        run: |
+          VERSION=$(jq -r .version manifest.json)
+          if [ "v$VERSION" != "$TAG" ]; then
+            echo "::error::Tag $TAG doesn't match manifest.json version $VERSION. Bump the version, then tag v$VERSION."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: scripts/build.sh "https://github.com/$REPO/releases/latest/download/updates.json"
+
+      - uses: actions/setup-node@v4
+        if: env.AMO_JWT_ISSUER != ''
+        with:
+          node-version: 22
+
+      - name: Sign the Firefox build with Mozilla (unlisted)
+        if: env.AMO_JWT_ISSUER != ''
+        run: |
+          npx --yes web-ext@8 sign \
+            --source-dir dist/firefox \
+            --artifacts-dir dist/signed \
+            --channel unlisted \
+            --api-key "$AMO_JWT_ISSUER" \
+            --api-secret "$AMO_JWT_SECRET" \
+            --timeout 900000
+          mv dist/signed/*.xpi dist/kid-filter-firefox.xpi
+          ID=$(jq -r .browser_specific_settings.gecko.id manifest.json)
+          jq -n --arg id "$ID" --arg v "$VERSION" \
+            --arg link "https://github.com/$REPO/releases/download/$TAG/kid-filter-firefox.xpi" \
+            '{addons: {($id): {updates: [{version: $v, update_link: $link}]}}}' > dist/updates.json
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ASSETS=(dist/kid-filter-chrome.zip)
+          FIREFOX_LINE="Firefox build isn't available for this release."
+          if [ -f dist/kid-filter-firefox.xpi ]; then
+            ASSETS+=(dist/kid-filter-firefox.xpi dist/updates.json)
+            FIREFOX_LINE="**Firefox:** click [kid-filter-firefox.xpi](https://github.com/$REPO/releases/download/$TAG/kid-filter-firefox.xpi) and choose *Add*. It updates itself after that."
+          fi
+          cat > notes.md <<NOTES
+          ## Install
+
+          $FIREFOX_LINE
+
+          **Brave / Chrome / Edge:**
+          1. Download **kid-filter-chrome.zip** below and unzip it somewhere it won't be deleted.
+          2. Open \`brave://extensions\` (or \`chrome://extensions\`), turn on **Developer mode**, click **Load unpacked**, and pick the \`kid-filter\` folder.
+          3. To update later: replace the folder's contents with the new zip, then click the reload arrow on the extension.
+
+          Then follow the [setup guide](https://github.com/$REPO#1-set-up-lm-studio-on-the-pc-once) to connect it to LM Studio.
+          NOTES
+          sed -i 's/^          //' notes.md
+          gh release create "$TAG" "${ASSETS[@]}" --title "Kid Filter $TAG" --notes-file notes.md
