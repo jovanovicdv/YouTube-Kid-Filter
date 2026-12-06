@@ -34,6 +34,21 @@ Without these secrets the release still works, but contains only the Chrome zip.
 
 The tag must match the manifest version, or the workflow stops with an error.
 
+## If Firefox signing is slow
+
+The workflow waits up to 45 minutes for Mozilla's approval. A brand-new add-on can take longer.
+If it gives up, the release is still published with the Chrome zip, and Mozilla keeps the submission.
+When it's approved:
+
+1. Download the signed `.xpi` from the add-on's page at
+   <https://addons.mozilla.org/developers/addons> (*Manage Status & Versions*).
+2. Attach it, with the matching `updates.json`, from the project folder:
+   ```
+   scripts/attach-firefox.sh v1.2.0 ~/Downloads/<downloaded-file>.xpi
+   ```
+
+Don't push the same tag again: Mozilla rejects a version it has already received.
+
 ## Building locally
 
 ```

@@ -38,8 +38,11 @@ jobs:
         with:
           node-version: 22
 
+      # If Mozilla's approval is slow, the release still goes out with the Chrome zip.
+      # The signed .xpi can then be added later (see RELEASING.md).
       - name: Sign the Firefox build with Mozilla (unlisted)
         if: env.AMO_JWT_ISSUER != ''
+        continue-on-error: true
         run: |
           npx --yes web-ext@8 sign \
             --source-dir dist/firefox \
@@ -47,7 +50,7 @@ jobs:
             --channel unlisted \
             --api-key "$AMO_JWT_ISSUER" \
             --api-secret "$AMO_JWT_SECRET" \
-            --timeout 900000
+            --approval-timeout 2700000
           mv dist/signed/*.xpi dist/kid-filter-firefox.xpi
           ID=$(jq -r .browser_specific_settings.gecko.id manifest.json)
           jq -n --arg id "$ID" --arg v "$VERSION" \
@@ -59,22 +62,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ASSETS=(dist/kid-filter-chrome.zip)
-          FIREFOX_LINE="Firefox build isn't available for this release."
+          HAS_FIREFOX=no
           if [ -f dist/kid-filter-firefox.xpi ]; then
             ASSETS+=(dist/kid-filter-firefox.xpi dist/updates.json)
-            FIREFOX_LINE="**Firefox:** click [kid-filter-firefox.xpi](https://github.com/$REPO/releases/download/$TAG/kid-filter-firefox.xpi) and choose *Add*. It updates itself after that."
+            HAS_FIREFOX=yes
           fi
-          cat > notes.md <<NOTES
-          ## Install
-
-          $FIREFOX_LINE
-
-          **Brave / Chrome / Edge:**
-          1. Download **kid-filter-chrome.zip** below and unzip it somewhere it won't be deleted.
-          2. Open \`brave://extensions\` (or \`chrome://extensions\`), turn on **Developer mode**, click **Load unpacked**, and pick the \`kid-filter\` folder.
-          3. To update later: replace the folder's contents with the new zip, then click the reload arrow on the extension.
-
-          Then follow the [setup guide](https://github.com/$REPO#1-set-up-lm-studio-on-the-pc-once) to connect it to LM Studio.
-          NOTES
-          sed -i 's/^          //' notes.md
+          scripts/release-notes.sh "$REPO" "$TAG" "$HAS_FIREFOX" > notes.md
           gh release create "$TAG" "${ASSETS[@]}" --title "Kid Filter $TAG" --notes-file notes.md
